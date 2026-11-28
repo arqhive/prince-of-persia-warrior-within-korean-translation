@@ -5,6 +5,8 @@
 /release/*
 !/release/v0.9.md
 !/release/SHA256SUMS_v0.9.txt
+!/release/v0.91.md
+!/release/SHA256SUMS_v0.91.txt
 /.venv/
 /.cache/
 /[0-9]차*/

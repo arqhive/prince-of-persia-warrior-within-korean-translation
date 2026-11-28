@@ -2,7 +2,7 @@
 
 게임큐브 북미판 *Prince of Persia: Warrior Within* (`G2OE41`)용 비공식 한국어 패치입니다.
 
-첫 릴리즈 **[v0.9](https://github.com/arqhive/prince-of-persia-warrior-within-korean-translation/releases/tag/v0.9)** · [릴리즈 안내](release/v0.9.md)
+최신 릴리즈 **[v0.91](https://github.com/arqhive/prince-of-persia-warrior-within-korean-translation/releases/tag/v0.91)** · [릴리즈 안내](release/v0.91.md)
 
 - 오프닝과 게임 중 대사 자막 350줄에 한국어를 적용했습니다. 자막 표시 시간은 게임큐브판과 같습니다.
 - 메뉴, 메모리 카드, 조작 안내, 지도와 목표, 무기, 시간의 힘 설명을 한글화했습니다.
@@ -28,7 +28,7 @@
 
 ### 적용 방법
 
-1. [v0.9 릴리즈](https://github.com/arqhive/prince-of-persia-warrior-within-korean-translation/releases/tag/v0.9)에서 `G2OE_KPatch_v0.9.zip`을 받아 풉니다.
+1. [v0.91 릴리즈](https://github.com/arqhive/prince-of-persia-warrior-within-korean-translation/releases/tag/v0.91)에서 `G2OE_KPatch_v0.91.zip`을 받아 풉니다.
 2. 푼 폴더에 원본 이미지를 두고 `패치하기.bat`을 실행합니다. 원본 파일을 배치 파일 위로 끌어 놓아도 됩니다.
 3. 원본과 같은 폴더에서 파일명 끝에 ` (KOR)`가 붙은 이미지를 엽니다.
 
@@ -36,8 +36,9 @@
 
 ### 실행 환경
 
-- Dolphin
-- Wii U + Nintendont. UWUVCI 주입 테스트도 확인했습니다.
+- Dolphin에서 v0.91의 한글 메뉴와 오프닝을 확인했습니다.
+- Wii U + Nintendont 실행과 UWUVCI 주입은 v0.9에서 확인했습니다.
+- PicoCube에서 Swiss로 실행할 때 보고된 검은 화면을 다루는 수정 사항이 v0.91에 포함되어 있습니다. 수정 후 실기 부팅 결과는 아직 확인 중입니다.
 
 영어 언어 설정에서 한글이 표시됩니다. 자막을 켜려면 **옵션 → 화면 → 자막 → 예**를 선택하세요.
 
@@ -47,7 +48,7 @@
 
 ## 변경 내역
 
-[원본 게임과의 차이](CHANGELOG.md)
+[버전별 변경 내역](CHANGELOG.md)
 
 ## 크레딧
 

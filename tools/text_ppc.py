@@ -4,7 +4,9 @@ from struct import pack, pack_into, unpack_from
 
 from popww_disc import disc_files
 
-CODE_ADDRESS = 0x80002900
+CODE_ADDRESS = 0x805bca00
+STACK_BOTTOM = 0x805bcc00
+STACK_SETUP = 0x8008d028
 TEXT_OFFSET = 0x2600
 TEXT_ADDRESS = 0x8000edc0
 
@@ -181,13 +183,21 @@ def install_text_hooks(disc, maximum, vertical_scale=4, cinematic=False):
 
     payload = code.finish()
     first_file = min(offset for _, offset, _, _ in disc_files(disc))
-    if patch_file + len(payload) > first_file or CODE_ADDRESS + len(payload) > 0x80003000:
+    bss_address, bss_length = unpack_from(">II", disc, dol + 0xd8)
+    stack_setup = dol + TEXT_OFFSET + STACK_SETUP - TEXT_ADDRESS
+    if (bss_address + bss_length != 0x805bc9e4
+            or unpack_from(">I", disc, stack_setup)[0] != 0x3803c9e4):
+        raise ValueError("Unexpected game stack layout")
+    if patch_file + len(payload) > first_file or CODE_ADDRESS + len(payload) > STACK_BOTTOM:
         raise ValueError("No space for extra DOL section")
     for field, value in ((0x08, patch_file - dol), (0x50, CODE_ADDRESS), (0x98, len(payload))):
         if unpack_from(">I", disc, dol + field)[0] != 0:
             raise ValueError("DOL text section slot is occupied")
         pack_into(">I", disc, dol + field, value)
     disc[patch_file:patch_file + len(payload)] = payload
+    # Reserve the space between BSS and the main thread stack for the text hooks.
+    # Swiss uses the low-memory area where these hooks used to live.
+    pack_into(">I", disc, stack_setup, 0x38030000 | (STACK_BOTTOM & 0xffff))
     for address, (expected, target) in {
         **hooks, 0x801d8548: (0x57a0063e, None),
     }.items():
