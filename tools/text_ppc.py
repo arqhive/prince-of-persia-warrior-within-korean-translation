@@ -5,10 +5,11 @@ from struct import pack, pack_into, unpack_from
 from popww_disc import disc_files
 
 CODE_ADDRESS = 0x805bca00
-STACK_BOTTOM = 0x805bcc00
+STACK_BOTTOM = 0x805bcc20
 STACK_SETUP = 0x8008d028
 TEXT_OFFSET = 0x2600
 TEXT_ADDRESS = 0x8000edc0
+GX_INIT_TEX_OBJ = 0x800a97e0
 
 
 def branch(source, destination, link=False):
@@ -180,6 +181,18 @@ def install_text_hooks(disc, maximum, vertical_scale=4, cinematic=False):
         hook(address, 0x5403063e)
         code.emit(rlwinm(3, 0, 0, 24, 31), rlwinm(12, 0, 26, 22, 23), ori_register(3, 3, 12))
         code.jump(address + 4)
+
+    # GX repeat requires a power-of-two height. Clamp vertically for the
+    # expanded 512 x 768 font atlas and preserve the other sampler arguments.
+    hook(GX_INIT_TEX_OBJ, 0x7c0802a6)
+    code.emit(0x2f860300)  # cmpwi cr7, r6, 768 (height)
+    code.jump("texture_init", 0x409e0000)  # bne cr7
+    code.emit(0x2f850200)  # cmpwi cr7, r5, 512 (width)
+    code.jump("texture_init", 0x409e0000)
+    code.emit(0x39200000)  # li r9, GX_CLAMP (wrap_t)
+    code.mark("texture_init")
+    code.emit(0x7c0802a6)  # displaced mflr r0
+    code.jump(GX_INIT_TEX_OBJ + 4)
 
     payload = code.finish()
     first_file = min(offset for _, offset, _, _ in disc_files(disc))
