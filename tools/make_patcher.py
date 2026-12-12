@@ -118,9 +118,10 @@ def main():
     parser.add_argument("localized", type=Path)
     parser.add_argument("--wit", type=Path, required=True, help="Folder containing wit.exe and its DLLs")
     parser.add_argument("--xdelta", type=Path, required=True, help="Bundled xdelta3 executable")
+    parser.add_argument("--xdelta-license", type=Path, required=True, help="License for the bundled xdelta3")
     parser.add_argument("--out", type=Path, default=ROOT / "release")
     args = parser.parse_args()
-    version = "0.9.2"
+    version = "0.9.3"
     name = f"G2OE_KPatch_v{version}"
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -144,6 +145,7 @@ def main():
             shutil.copyfile(args.wit / file, binaries / file)
         shutil.copyfile(args.wit / "GPL-2.0.txt", binaries / "wit-gpl-2.0.txt")
         shutil.copyfile(args.xdelta, binaries / "xdelta3.exe")
+        shutil.copyfile(args.xdelta_license, binaries / "xdelta3-license.txt")
         zip_path = stage / f"{name}.zip"
         with ZipFile(zip_path, "w", ZIP_DEFLATED, compresslevel=9) as archive:
             for file in sorted(package.rglob("*")):

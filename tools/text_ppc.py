@@ -5,11 +5,12 @@ from struct import pack, pack_into, unpack_from
 from popww_disc import disc_files
 
 CODE_ADDRESS = 0x805bca00
-STACK_BOTTOM = 0x805bcc20
+STACK_BOTTOM = 0x805bcc40
 STACK_SETUP = 0x8008d028
 TEXT_OFFSET = 0x2600
 TEXT_ADDRESS = 0x8000edc0
-GX_INIT_TEX_OBJ = 0x800a97e0
+GX_LOAD_TEX_OBJ_PRELOADED = 0x800a9c38
+GX_FONT_IMAGE0 = (14 << 20) | (767 << 10) | 511  # CMPR, height - 1, width - 1
 
 
 def branch(source, destination, link=False):
@@ -182,17 +183,25 @@ def install_text_hooks(disc, maximum, vertical_scale=4, cinematic=False):
         code.emit(rlwinm(3, 0, 0, 24, 31), rlwinm(12, 0, 26, 22, 23), ori_register(3, 3, 12))
         code.jump(address + 4)
 
-    # GX repeat requires a power-of-two height. Clamp vertically for the
-    # expanded 512 x 768 font atlas and preserve the other sampler arguments.
-    hook(GX_INIT_TEX_OBJ, 0x7c0802a6)
-    code.emit(0x2f860300)  # cmpwi cr7, r6, 768 (height)
-    code.jump("texture_init", 0x409e0000)  # bne cr7
-    code.emit(0x2f850200)  # cmpwi cr7, r5, 512 (width)
-    code.jump("texture_init", 0x409e0000)
-    code.emit(0x39200000)  # li r9, GX_CLAMP (wrap_t)
-    code.mark("texture_init")
+    # Jade can reapply wrap flags after texture creation. Clamp T immediately
+    # before GX sends the non-power-of-two font texture's sampler to the GPU.
+    hook(GX_LOAD_TEX_OBJ_PRELOADED, 0x7c0802a6)
+    code.emit(
+        0x80e30008,                                # lwz r7, image0(r3)
+        rlwinm(7, 7, 0, 8, 31),                   # strip the BP register index
+        0x3d000000 | (GX_FONT_IMAGE0 >> 16),        # lis r8, hi(image0)
+        0x61080000 | (GX_FONT_IMAGE0 & 0xffff),     # ori r8, r8, lo(image0)
+        0x7f874040,                                # cmplw cr7, r7, r8
+    )
+    code.jump("texture_load", 0x409e0000)          # bne cr7
+    code.emit(
+        0x80e30000,                                # lwz r7, mode0(r3)
+        rlwinm(7, 7, 0, 30, 27),                  # clear wrap_t bits 2 and 3
+        0x90e30000,                                # stw r7, mode0(r3)
+    )
+    code.mark("texture_load")
     code.emit(0x7c0802a6)  # displaced mflr r0
-    code.jump(GX_INIT_TEX_OBJ + 4)
+    code.jump(GX_LOAD_TEX_OBJ_PRELOADED + 4)
 
     payload = code.finish()
     first_file = min(offset for _, offset, _, _ in disc_files(disc))

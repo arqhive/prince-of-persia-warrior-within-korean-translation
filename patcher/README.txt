@@ -1,4 +1,4 @@
-페르시아의 왕자 전사의 길 한글 패치 v0.9.2 (GameCube)
+페르시아의 왕자 전사의 길 한글 패치 v0.9.3 (GameCube)
 ====================================================
 
 게임큐브 북미판 Prince of Persia: Warrior Within에 적용하는 비공식 한글 패치입니다.
@@ -47,8 +47,8 @@
 
 [실행]
 
-  - Dolphin에서 확인했습니다.
-  - Wii U + Nintendont에서 실행과 UWUVCI 주입을 확인했습니다.
+  - Wii U + Nintendont의 조작 안내 글자 깨짐 제보를 반영했습니다. v0.9.3의 실기 재검수는 남아 있습니다.
+  - Wii U + Nintendont의 실행과 UWUVCI 주입은 v0.9에서 확인했습니다.
   - 게임 언어를 영어로 설정해야 한글이 표시됩니다.
   - 대사 자막은 「옵션 → 화면 → 자막 → 예」에서 켭니다.
 
@@ -60,6 +60,9 @@
 
 
 [업데이트 기록]
+
+  v0.9.3 (Wii U 조작 안내 글자 표시)
+    - 글꼴 텍스처를 GPU에 올릴 때 세로 반복을 꺼 게임이 다시 켜더라도 글자가 다른 위치에서 잘못 읽히는 문제를 막았습니다.
 
   v0.9.2 (게임큐브 실기 글자 표시)
     - 조작 안내와 실시간 컷신 자막의 글자가 깨진다는 실기 제보를 반영했습니다.
@@ -84,9 +87,9 @@
     Wiimms ISO Tools 소스: https://download.wiimm.de/source/wiimms-iso-tools/
     Cygwin 소스 패키지: https://cygwin.com/packages/
     GPL 본문은 bin\wit-gpl-2.0.txt에 있습니다.
-  xdelta3 3.1.0 (xdelta-gpl 배포본)
-    https://github.com/jmacd/xdelta-gpl/releases/tag/v3.1.0
-    소스: https://github.com/jmacd/xdelta-gpl/tree/v3.1.0
+  xdelta3 3.2.2 (Apache License 2.0)
+    https://github.com/jmacd/xdelta/releases/tag/v3.2.2
+    라이선스 본문은 bin\xdelta3-license.txt에 있습니다.
 
 
 [제보·문의]
