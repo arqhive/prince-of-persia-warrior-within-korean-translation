@@ -5,7 +5,7 @@ from struct import pack, pack_into, unpack_from
 from popww_disc import disc_files
 
 CODE_ADDRESS = 0x805bca00
-STACK_BOTTOM = 0x805bcc40
+STACK_BOTTOM = 0x805bccc0
 STACK_SETUP = 0x8008d028
 TEXT_OFFSET = 0x2600
 TEXT_ADDRESS = 0x8000edc0
@@ -177,6 +177,46 @@ def install_text_hooks(disc, maximum, vertical_scale=4, cinematic=False):
     code.mark("original_count")
     code.emit(0x2c00000d)
     code.jump(0x801d87b8)
+
+    # The \d command draws a controller label from a separate byte string.
+    hook(0x801d8584, 0x88180000)
+    code.emit(0x88180000, compare(0, 0x7b))         # lbz r0, 0(r24)
+    code.jump("label_byte", 0x40820000)
+    code.emit(0x7f03c378)                           # mr r3, r24
+    code.jump(decoder_address, 0x48000001)
+    code.emit(compare(3, 0))
+    code.jump("label_byte", 0x41820000)
+    code.emit(
+        rlwinm(0, 3, 0, 24, 31), rlwinm(3, 3, 6, 16, 17),
+        ori_register(0, 0, 3), ori_register(0, 25, 0),
+        0x90120000, 0x3b180005,                     # stw r0, 0(r18) / addi r24, r24, 5
+    )
+    code.jump(0x801d8594)
+    code.mark("label_byte")
+    code.jump(0x801d8588)
+
+    # Count rendered glyphs in the label using the same rules as the draw path.
+    hook(0x801d8750, 0x4bfe3679)
+    code.jump(0x801bbda0, 0x48000001)               # Get the label pointer by index.
+    code.emit(0x38e00000, compare(3, 0))            # li r7, 0
+    code.jump("label_count_done", 0x41820000)
+    code.emit(0x7c661b78)                           # mr r6, r3
+    code.mark("label_count_next")
+    code.emit(0x88060000, compare(0, 0))            # lbz r0, 0(r6)
+    code.jump("label_count_done", 0x41820000)
+    code.emit(compare(0, 0x7b))
+    code.jump("label_count_byte", 0x40820000)
+    code.emit(0x7cc33378)                           # mr r3, r6
+    code.jump(decoder_address, 0x48000001)
+    code.emit(compare(3, 0))
+    code.jump("label_count_byte", 0x41820000)
+    code.emit(0x38c60004)                           # addi r6, r6, 4
+    code.mark("label_count_byte")
+    code.emit(0x38e70001, 0x38c60001)              # addi r7, r7, 1 / addi r6, r6, 1
+    code.jump("label_count_next")
+    code.mark("label_count_done")
+    code.emit(0x7ce33b78)                           # mr r3, r7
+    code.jump(0x801d8754)
 
     for address in (0x801d5f88, 0x801d60ac, 0x801d97b8, 0x801d98e8, 0x801dfb10):
         hook(address, 0x5403063e)

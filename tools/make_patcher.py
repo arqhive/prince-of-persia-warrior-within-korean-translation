@@ -121,7 +121,7 @@ def main():
     parser.add_argument("--xdelta-license", type=Path, required=True, help="License for the bundled xdelta3")
     parser.add_argument("--out", type=Path, default=ROOT / "release")
     args = parser.parse_args()
-    version = "0.9.3"
+    version = "0.9.4"
     name = f"G2OE_KPatch_v{version}"
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)

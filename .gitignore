@@ -11,6 +11,7 @@
 !/release/SHA256SUMS_v0.9.2.txt
 !/release/v0.9.3.md
 !/release/SHA256SUMS_v0.9.3.txt
+!/release/SHA256SUMS_v0.9.4.txt
 /.venv/
 /.cache/
 /[0-9]차*/
